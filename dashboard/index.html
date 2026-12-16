@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAS100 · Gold · Crypto · FX — Trading Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <div class="brand-mark">FX</div>
+          <div>
+            <div class="brand-name">Macro Terminal</div>
+            <div class="brand-sub">NAS100 · XAU · BTC · ETH · FX</div>
+          </div>
+        </div>
+        <div class="sidebar-head-btns">
+          <button type="button" id="themeToggle" class="theme-btn" title="Switch Dark / Light Theme">
+            <span id="themeIcon">☀</span>
+          </button>
+          <button type="button" id="btnSidebarClose" class="theme-btn" title="Collapse Sidebar (Full Screen)">◀</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">
+          <span>Watchlist (15 Pairs)</span>
+          <button type="button" id="btnRefreshWatch" class="link-btn">Refresh</button>
+        </div>
+        <div class="cat-pills" id="catFilter">
+          <button type="button" data-cat="ALL" class="active">All</button>
+          <button type="button" data-cat="Indices">Indices</button>
+          <button type="button" data-cat="Metals">Metals</button>
+          <button type="button" data-cat="Crypto">Crypto</button>
+          <button type="button" data-cat="Major FX">Majors</button>
+          <button type="button" data-cat="Cross FX">Cross</button>
+        </div>
+        <div class="watchlist-rail" id="watchlistRail"></div>
+      </div>
+
+      <div class="sidebar-section sessions-box">
+        <div class="section-label">
+          <span>Sessions (IST)</span>
+          <span class="pill good sm">CRYPTO 24/7</span>
+        </div>
+        <div class="sessions-list" id="sessionsList"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+
+      <!-- Clean Top Header (No Rules button) -->
+      <header class="topbar">
+        <div class="instrument-hero">
+          <button type="button" id="btnSidebarToggle" class="theme-btn" title="Toggle Left Watchlist Panel">☰</button>
+          <h1 id="heroSymbol">XAUUSD</h1>
+          <span class="hero-name" id="heroName">Spot Gold / USD</span>
+          <span class="hero-price" id="heroPrice">—</span>
+          <span class="hero-chg" id="heroChg"></span>
+          <span class="live-sync-pill" id="liveSyncPill" title="Syncing real-time TradingView prices">
+            <span class="sess-dot open"></span><span id="liveSyncText">LIVE · IST</span>
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="control-group">
+            <label for="sessionSelect">Session</label>
+            <select id="sessionSelect" class="input-ctrl">
+              <option value="auto" selected>Auto Session</option>
+              <option value="london">London (13:30 IST)</option>
+              <option value="newyork">New York (19:00 IST)</option>
+              <option value="tokyo">Tokyo (05:30 IST)</option>
+            </select>
+          </div>
+          <button type="button" id="btnAnalyzeAll" class="btn btn-primary">⚡ Analyze Pair</button>
+          <button type="button" id="btnReset" class="btn btn-outline danger-text">↺ Reset</button>
+        </div>
+      </header>
+
+      <!-- Clean Navigation Tabs (Portfolio removed, Backtester added) -->
+      <nav class="tab-bar" id="tabBar">
+        <button type="button" data-tab="workspace" class="active">Workspace</button>
+        <button type="button" data-tab="pro-chart">TradingView Chart</button>
+        <button type="button" data-tab="backtester">Backtester &amp; Practice</button>
+        <button type="button" data-tab="analytics">Analytics &amp; AI</button>
+        <button type="button" data-tab="prop-firms">Prop Firms</button>
+        <button type="button" data-tab="scanner">Scanner</button>
+        <button type="button" data-tab="news-alerts">News &amp; Alerts</button>
+        <button type="button" data-tab="skills">Skills &amp; Agents</button>
+        <span class="tab-spacer"></span>
+        <span class="paper-pill" id="paperPill">PAPER MODE · IST</span>
+      </nav>
+
+      <!-- TAB 1: WORKSPACE -->
+      <section class="tab-panel active" id="tab-workspace">
+        <div class="workspace-grid">
+
+          <!-- Left Column -->
+          <div class="col-left">
+
+            <!-- Interactive Chart + Entry Timer -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Interactive Chart &amp; Entry Timer</h3>
+                  <p class="sub">TradingView Pro tools + Strategy ORB / SL / TP overlays (IST)</p>
+                </div>
+                <div class="card-tools">
+                  <div class="segmented-sm" id="chartEngineToggle">
+                    <button type="button" data-engine="tv" class="active">TradingView Pro</button>
+                    <button type="button" data-engine="lwc">Strategy Chart</button>
+                  </div>
+                  <select id="entrySide" class="input-ctrl sm">
+                    <option value="auto" selected>Auto Dir</option>
+                    <option value="buy">Long Only</option>
+                    <option value="sell">Short Only</option>
+                  </select>
+                  <select id="entryInterval" class="input-ctrl sm">
+                    <option value="1m">1m</option>
+                    <option value="5m" selected>5m</option>
+                    <option value="15m">15m</option>
+                    <option value="1h">1h</option>
+                    <option value="4h">4h</option>
+                    <option value="1d">1D</option>
+                  </select>
+                  <button type="button" id="btnCheckEntry" class="btn btn-soft">Check Entry</button>
+                </div>
+              </div>
+
+              <div class="status-row" id="entryStatusRow">
+                <span class="pill neutral" id="entryBadge">IDLE</span>
+                <span class="status-text" id="entryReason">Click Analyze Pair to inspect session bars and breakout level.</span>
+              </div>
+
+              <div class="kpi-row four">
+                <div class="kpi"><span class="kpi-k">OR High</span><span class="kpi-v" id="en-orh">—</span></div>
+                <div class="kpi"><span class="kpi-k">OR Low</span><span class="kpi-v" id="en-orl">—</span></div>
+                <div class="kpi"><span class="kpi-k">Signal / Close</span><span class="kpi-v accent" id="en-px">—</span></div>
+                <div class="kpi"><span class="kpi-k">Direction</span><span class="kpi-v" id="en-side">—</span></div>
+              </div>
+
+              <div class="chart-tv-wrap" id="tvChartBox">
+                <div id="tvWidgetMount" class="tv-mount"></div>
+              </div>
+
+              <div class="lwc-wrap hidden" id="lwcChartBox">
+                <div class="lwc-toolbar">
+                  <div class="lwc-ohlc" id="lwcOhlc">Move crosshair over candles for OHLCV (IST)</div>
+                  <div class="lwc-indicators" id="lwcIndPills">
+                    <button type="button" data-ind="ema20" class="ind-chip active">EMA 20</button>
+                    <button type="button" data-ind="ema50" class="ind-chip active">EMA 50</button>
+                    <button type="button" data-ind="bb" class="ind-chip">BB (20,2)</button>
+                    <button type="button" data-ind="rsi" class="ind-chip active">RSI (14)</button>
+                    <button type="button" data-ind="vol" class="ind-chip active">Volume</button>
+                    <button type="button" data-ind="levels" class="ind-chip active">ORB + SL/TP</button>
+                  </div>
+                </div>
+                <div id="lwcMainMount" class="lwc-main"></div>
+                <div id="lwcRsiMount" class="lwc-rsi"></div>
+              </div>
+            </div>
+
+            <!-- Time Machine -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Time Machine — 60-Day Simulation</h3>
+                  <p class="sub">Monte Carlo replay from 60d 5m bars + historical session backtest</p>
+                </div>
+                <div class="card-tools">
+                  <input type="number" id="tmReplays" class="input-ctrl sm w-76" value="5000" min="500" max="20000" step="500" title="Simulation paths" />
+                  <input type="number" id="tmSeed" class="input-ctrl sm w-56" value="19" title="Random seed" />
+                  <button type="button" id="btnRunTM" class="btn btn-soft">Replay</button>
+                </div>
+              </div>
+
+              <div class="kpi-row four">
+                <div class="kpi"><span class="kpi-k">Target First</span><span class="kpi-v good" id="tm-t">—</span></div>
+                <div class="kpi"><span class="kpi-k">Stop First</span><span class="kpi-v bad" id="tm-s">—</span></div>
+                <div class="kpi"><span class="kpi-k">Neither</span><span class="kpi-v" id="tm-n">—</span></div>
+                <div class="kpi"><span class="kpi-k">Average R</span><span class="kpi-v accent" id="tm-r">—</span></div>
+              </div>
+
+              <div class="tm-viz-row">
+                <div class="chart-frame md flex-2">
+                  <svg id="tmFanSvg" viewBox="0 0 460 190" preserveAspectRatio="none"></svg>
+                  <div class="chart-empty" id="tmChartEmpty">5–95% &amp; 25–75% probability cone</div>
+                </div>
+                <div class="chart-frame md flex-1">
+                  <svg id="tmHistSvg" viewBox="0 0 200 190" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+
+              <div class="verdict-banner">
+                <div class="verdict-title" id="tmVerdict">Run Replay to evaluate statistical odds for the current trade plan.</div>
+                <div class="verdict-meta" id="tmHistory"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column -->
+          <div class="col-right">
+
+            <!-- Minimal Pair-Locked Lot Calculator (Fixed alignment, only Entry, SL, Dollar Risk) -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 id="lcTitle">Lot Calculator — XAUUSD</h3>
+                  <p class="sub">Enter Entry, Stop-Loss &amp; Dollar Risk ($) for exact lot size</p>
+                </div>
+                <div class="card-tools">
+                  <button type="button" id="btnApplyLot" class="btn btn-soft sm">Apply Plan</button>
+                </div>
+              </div>
+              <div class="lot-form-grid">
+                <label>Entry Price <input type="number" id="lcEntry" class="input-ctrl sm" step="any" /></label>
+                <label>Stop-Loss Price <input type="number" id="lcStop" class="input-ctrl sm" step="any" /></label>
+                <label>Dollar Risk ($) <input type="number" id="lcRiskUsd" class="input-ctrl sm" value="100" step="10" min="1" /></label>
+              </div>
+              <div class="lot-result-box">
+                <div>
+                  <div class="kpi-k" id="lcLotLabel">XAUUSD Lot Size</div>
+                  <div class="size-big" id="lc-lot-main">—</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="kpi-k">Stop Distance</div>
+                  <div class="kpi-v" id="lc-pips">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Trade Intelligence -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>AI Trade Intelligence</h3>
+                  <p class="sub" id="aiRegimeLine">Multi-timeframe regime &amp; setup quality score</p>
+                </div>
+                <div class="card-tools">
+                  <span class="ai-grade-pill" id="aiGradeBadge">—</span>
+                  <button type="button" id="btnRefreshAI" class="btn btn-soft sm">Analyze AI</button>
+                </div>
+              </div>
+              <div class="ai-thesis" id="aiThesisBox">Click Analyze Pair or Analyze AI to evaluate regime, confluence &amp; invalidation.</div>
+              <div class="confluence-chips" id="aiConfluenceChips"></div>
+            </div>
+
+            <!-- Exit Planner -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Trade Plan &amp; Exit</h3>
+                  <p class="sub">Stop-loss &amp; target in pips (IST)</p>
+                </div>
+                <div class="card-tools">
+                  <select id="exitStop" class="input-ctrl sm">
+                    <option value="or-mid" selected>Range Mid</option>
+                    <option value="or-edge">Range Edge</option>
+                    <option value="atr:1.5">1.5× ATR</option>
+                    <option value="pct:0.5">0.5% Stop</option>
+                  </select>
+                  <select id="exitTarget" class="input-ctrl sm">
+                    <option value="1R">1.0R</option>
+                    <option value="1.5R" selected>1.5R</option>
+                    <option value="2R">2.0R</option>
+                    <option value="3R">3.0R</option>
+                  </select>
+                  <button type="button" id="btnBuildPlan" class="btn btn-soft">Plan</button>
+                </div>
+              </div>
+
+              <div class="kpi-row three">
+                <div class="kpi"><span class="kpi-k">Entry</span><span class="kpi-v" id="ex-entry">—</span></div>
+                <div class="kpi"><span class="kpi-k">Stop Loss</span><span class="kpi-v bad" id="ex-stop">—</span></div>
+                <div class="kpi"><span class="kpi-k">Target</span><span class="kpi-v good" id="ex-target">—</span></div>
+              </div>
+              <div class="rr-bar-wrap">
+                <div class="rr-bar">
+                  <div class="rr-risk" id="exRiskSeg" style="width:40%">RISK</div>
+                  <div class="rr-reward" id="exRewardSeg" style="width:60%">REWARD</div>
+                </div>
+                <div class="rr-meta" id="exMeta">Set stop &amp; target before sizing.</div>
+              </div>
+            </div>
+
+            <!-- Sizing & Risk Guard -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Sizing &amp; Risk Guard</h3>
+                  <p class="sub">Bounded by Max Loss &amp; Daily Risk</p>
+                </div>
+                <div class="card-tools">
+                  <button type="button" id="btnSizeAndRisk" class="btn btn-soft">Size &amp; Check</button>
+                </div>
+              </div>
+              <div class="size-hero">
+                <div>
+                  <div class="kpi-k">Recommended Size</div>
+                  <div class="size-big" id="sz-qty">—</div>
+                  <div class="size-sub" id="sz-bind">Run sizing to compute lots &amp; units</div>
+                </div>
+                <div class="risk-pill-box">
+                  <span class="pill neutral lg" id="rk-badge">UNCHECKED</span>
+                  <div class="size-sub" id="rk-meta">Daily: 0 / 5 trades</div>
+                </div>
+              </div>
+              <div class="limits-compact" id="limitsList"></div>
+              <div class="risk-messages" id="riskMessages"></div>
+            </div>
+
+            <!-- 3-Gate Paper Execution Ticket -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Paper Order Ticket (3-Gate)</h3>
+                  <p class="sub">Requires Risk PASS + explicit "yes"</p>
+                </div>
+                <div class="card-tools">
+                  <button type="button" id="btnFlatten" class="btn btn-outline sm">Flatten</button>
+                </div>
+              </div>
+              <div class="ticket-summary" id="ticketSummary">Build &amp; validate a trade plan first.</div>
+              <div class="gates-grid">
+                <div class="gate-item"><span class="gate-num">1</span><span id="g1Status" class="gate-text">Waiting for Risk PASS</span></div>
+                <div class="gate-item"><span class="gate-num">2</span><input type="text" id="yesInput" class="input-ctrl sm flex-1" placeholder='Type "yes" to confirm' /><button type="button" id="btnApprove" class="btn btn-soft">Approve</button></div>
+                <div class="gate-item"><span class="gate-num">3</span><div class="gate-btns"><button type="button" id="btnPaperAllow" class="btn btn-good">Allow once (Paper)</button><button type="button" id="btnPaperDeny" class="btn btn-bad">Deny</button></div></div>
+              </div>
+            </div>
+
+            <!-- Alerts & Headlines Snapshot -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Alerts &amp; Headlines</h3>
+                  <p class="sub" id="miniAlertQuote">Live TradingView quotes &amp; news (IST)</p>
+                </div>
+                <div class="card-tools">
+                  <button type="button" id="btnAddPlanAlert" class="btn btn-outline sm">+ Plan Alerts</button>
+                  <button type="button" id="btnQuickCheckAlert" class="btn btn-soft">Check</button>
+                </div>
+              </div>
+              <div class="mini-alerts" id="miniAlerts"></div>
+              <div class="mini-news" id="miniNews"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRADINGVIEW FULL CHART -->
+      <section class="tab-panel" id="tab-pro-chart">
+        <div class="card full-chart-card">
+          <div class="card-head">
+            <div>
+              <h3 id="proChartTitle">TradingView Full Terminal</h3>
+              <p class="sub">Drawing tools, Fibonacci, Indicators f(x), Compare symbols &amp; Multi-timeframe</p>
+            </div>
+            <div class="card-tools">
+              <div class="segmented-sm" id="proEngineToggle">
+                <button type="button" data-engine="tv" class="active">TradingView Pro</button>
+                <button type="button" data-engine="lwc">Strategy Chart (ORB + SL/TP)</button>
+              </div>
+              <select id="proInterval" class="input-ctrl sm">
+                <option value="1m">1m</option>
+                <option value="5m" selected>5m</option>
+                <option value="15m">15m</option>
+                <option value="1h">1h</option>
+                <option value="4h">4h</option>
+                <option value="1d">1D</option>
+              </select>
+            </div>
+          </div>
+          <div class="pro-tv-wrap" id="proTvBox">
+            <div id="tvProMount" class="tv-pro-mount"></div>
+          </div>
+          <div class="lwc-wrap hidden" id="proLwcBox">
+            <div class="lwc-toolbar">
+              <div class="lwc-ohlc" id="proLwcOhlc">Move crosshair over candles for OHLCV (IST)</div>
+              <div class="lwc-indicators" id="proLwcIndPills">
+                <button type="button" data-ind="ema20" class="ind-chip active">EMA 20</button>
+                <button type="button" data-ind="ema50" class="ind-chip active">EMA 50</button>
+                <button type="button" data-ind="bb" class="ind-chip">BB (20,2)</button>
+                <button type="button" data-ind="rsi" class="ind-chip active">RSI (14)</button>
+                <button type="button" data-ind="vol" class="ind-chip active">Volume</button>
+                <button type="button" data-ind="levels" class="ind-chip active">ORB + SL/TP</button>
+              </div>
+            </div>
+            <div id="proLwcMainMount" class="lwc-pro-main"></div>
+            <div id="proLwcRsiMount" class="lwc-pro-rsi"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STRATEGY BACKTESTER & PRACTICE SIMULATOR -->
+      <section class="tab-panel" id="tab-backtester">
+        <div class="stack-lg">
+
+          <!-- Automated Strategy Backtester -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Strategy Backtester (Indices, Metals, Crypto &amp; FX)</h3>
+                <p class="sub">Test strategies on historical market data across all 15 instruments (IST)</p>
+              </div>
+              <div class="card-tools">
+                <select id="btSymbol" class="input-ctrl sm"></select>
+                <select id="btInterval" class="input-ctrl sm">
+                  <option value="5m">5m</option>
+                  <option value="15m" selected>15m</option>
+                  <option value="1h">1h</option>
+                  <option value="4h">4h</option>
+                  <option value="1d">1D</option>
+                </select>
+                <select id="btStrategy" class="input-ctrl sm">
+                  <option value="ema_cross" selected>EMA 20/50 Crossover</option>
+                  <option value="orb">6-Bar Range Breakout</option>
+                  <option value="rsi_reversion">RSI(14) Mean Reversion</option>
+                  <option value="bb_breakout">Bollinger Band Breakout</option>
+                </select>
+                <select id="btDir" class="input-ctrl sm">
+                  <option value="both" selected>Long &amp; Short</option>
+                  <option value="buy">Long Only</option>
+                  <option value="sell">Short Only</option>
+                </select>
+                <input type="number" id="btCapital" class="input-ctrl sm w-76" value="10000" step="1000" title="Initial Capital ($)" />
+                <input type="number" id="btRisk" class="input-ctrl sm w-64" value="100" step="25" title="Risk per Trade ($)" />
+                <select id="btRR" class="input-ctrl sm">
+                  <option value="1">1.0R</option>
+                  <option value="1.5">1.5R</option>
+                  <option value="2" selected>2.0R</option>
+                  <option value="3">3.0R</option>
+                </select>
+                <button type="button" id="btnRunBacktest" class="btn btn-primary sm">▶ Run Backtest</button>
+              </div>
+            </div>
+
+            <div class="kpi-row six">
+              <div class="kpi"><span class="kpi-k">Net P&amp;L</span><span class="kpi-v" id="bt-pnl">—</span></div>
+              <div class="kpi"><span class="kpi-k">Win Rate</span><span class="kpi-v" id="bt-wr">—</span></div>
+              <div class="kpi"><span class="kpi-k">Profit Factor</span><span class="kpi-v accent" id="bt-pf">—</span></div>
+              <div class="kpi"><span class="kpi-k">Expectancy</span><span class="kpi-v" id="bt-exp">—</span></div>
+              <div class="kpi"><span class="kpi-k">Max Drawdown</span><span class="kpi-v bad" id="bt-dd">—</span></div>
+              <div class="kpi"><span class="kpi-k">Trades / Bars</span><span class="kpi-v" id="bt-cnt">—</span></div>
+            </div>
+
+            <div class="chart-frame lg">
+              <svg id="btEquitySvg" viewBox="0 0 820 240" preserveAspectRatio="none"></svg>
+              <div class="chart-empty" id="btEquityEmpty">Click Run Backtest to simulate your strategy</div>
+            </div>
+
+            <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Open (IST)</th><th>Close (IST)</th><th>Side</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Exit</th><th class="num">R</th><th class="num">P&amp;L ($)</th></tr>
+                </thead>
+                <tbody id="btTradesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive Bar-by-Bar Practice Replay Simulator -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Interactive Strategy Practice Replay</h3>
+                <p class="sub">Step bar-by-bar through historical candles and practice manual Buy / Sell execution</p>
+              </div>
+              <div class="card-tools">
+                <button type="button" id="btnPrLoad" class="btn btn-soft sm">Load Practice Chart</button>
+                <button type="button" id="btnPrStep" class="btn btn-outline sm">+1 Bar</button>
+                <button type="button" id="btnPrPlay" class="btn btn-outline sm">▶ Auto Play</button>
+                <button type="button" id="btnPrBuy" class="btn btn-good sm">Practice Buy</button>
+                <button type="button" id="btnPrSell" class="btn btn-bad sm">Practice Sell</button>
+                <button type="button" id="btnPrClose" class="btn btn-outline sm">Close Position</button>
+              </div>
+            </div>
+            <div class="kpi-row four">
+              <div class="kpi"><span class="kpi-k">Practice Equity</span><span class="kpi-v accent" id="pr-sim-eq">$10,000.00</span></div>
+              <div class="kpi"><span class="kpi-k">Open Position</span><span class="kpi-v" id="pr-sim-pos">Flat</span></div>
+              <div class="kpi"><span class="kpi-k">Floating P&amp;L</span><span class="kpi-v" id="pr-sim-float">$0.00</span></div>
+              <div class="kpi"><span class="kpi-k">Practice Record</span><span class="kpi-v" id="pr-sim-rec">0W / 0L</span></div>
+            </div>
+            <div id="prChartMount" class="lwc-main" style="height:310px;border-radius:10px;overflow:hidden;border:1px solid var(--border);"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 4: ANALYTICS & AI INTELLIGENCE -->
+      <section class="tab-panel" id="tab-analytics">
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="aiDeepTitle">AI Market Intelligence — XAUUSD</h3>
+                <p class="sub">Multi-timeframe structure, 6-factor setup scoring &amp; trade explanation</p>
+              </div>
+              <div class="card-tools">
+                <span class="ai-grade-pill lg" id="aiDeepGrade">—</span>
+                <button type="button" id="btnRunAIDeep" class="btn btn-primary sm">⚡ Refresh AI Analysis</button>
+              </div>
+            </div>
+            <div class="kpi-row six">
+              <div class="kpi"><span class="kpi-k">Regime</span><span class="kpi-v" id="ai-regime">—</span></div>
+              <div class="kpi"><span class="kpi-k">Bias</span><span class="kpi-v" id="ai-bias">—</span></div>
+              <div class="kpi"><span class="kpi-k">ATR (5m)</span><span class="kpi-v" id="ai-atr">—</span></div>
+              <div class="kpi"><span class="kpi-k">RSI 5m / 1h</span><span class="kpi-v" id="ai-rsi">—</span></div>
+              <div class="kpi"><span class="kpi-k">48h Range</span><span class="kpi-v" id="ai-sr">—</span></div>
+              <div class="kpi"><span class="kpi-k">Invalidation</span><span class="kpi-v bad" id="ai-inv">—</span></div>
+            </div>
+            <div class="ai-thesis" id="aiDeepThesis">Run AI analysis to generate setup thesis and confluence breakdown.</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Confluence Factor</th><th>Check</th><th>Points</th><th>Detail</th></tr></thead>
+                <tbody id="aiConfluenceBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Advanced Trading Analytics</h3>
+                <p class="sub">Equity curve, drawdown, win rate, profit factor, expectancy &amp; instrument/session metrics</p>
+              </div>
+              <div class="card-tools">
+                <div class="segmented-sm" id="analyticsSourceToggle">
+                  <button type="button" data-src="backtest" class="active">60d Strategy Backtest</button>
+                  <button type="button" data-src="journal">Live Paper Journal</button>
+                </div>
+                <button type="button" id="btnRefreshAnalytics" class="btn btn-soft sm">↻ Compute</button>
+              </div>
+            </div>
+            <div class="kpi-row six">
+              <div class="kpi"><span class="kpi-k">Net P&amp;L</span><span class="kpi-v" id="an-pnl">—</span></div>
+              <div class="kpi"><span class="kpi-k">Win Rate</span><span class="kpi-v" id="an-wr">—</span></div>
+              <div class="kpi"><span class="kpi-k">Profit Factor</span><span class="kpi-v accent" id="an-pf">—</span></div>
+              <div class="kpi"><span class="kpi-k">Expectancy</span><span class="kpi-v" id="an-exp">—</span></div>
+              <div class="kpi"><span class="kpi-k">Max Drawdown</span><span class="kpi-v bad" id="an-dd">—</span></div>
+              <div class="kpi"><span class="kpi-k">Trades / Payoff</span><span class="kpi-v" id="an-cnt">—</span></div>
+            </div>
+            <div class="chart-frame lg">
+              <svg id="equityCurveSvg" viewBox="0 0 820 250" preserveAspectRatio="none"></svg>
+              <div class="chart-empty" id="equityEmpty">Equity curve &amp; underwater drawdown chart</div>
+            </div>
+            <div class="two-col">
+              <div>
+                <h4 class="sub-head">Performance by Instrument</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Pair</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">PF</th><th class="num">Avg R</th><th class="num">Net P&amp;L</th></tr></thead>
+                    <tbody id="anInstBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h4 class="sub-head">Performance by Trading Session</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Session</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">PF</th><th class="num">Avg R</th><th class="num">Net P&amp;L</th></tr></thead>
+                    <tbody id="anSessBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TOP 30 PROP FIRMS (Selected Firm Rules, Regulations & Offers Only) -->
+      <section class="tab-panel" id="tab-prop-firms">
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="pfSelectedTitle">Prop Firm Rules &amp; Offers — FTMO</h3>
+                <p class="sub">Select any of the Top 30 prop firms, evaluation type &amp; account size to view its exact rules, regulations &amp; active deals</p>
+              </div>
+              <div class="card-tools">
+                <select id="pfTypeFilter" class="input-ctrl sm">
+                  <option value="ALL">All Types</option>
+                  <option value="1-Step">1-Step</option>
+                  <option value="2-Step">2-Step</option>
+                  <option value="3-Step">3-Step</option>
+                  <option value="Instant">Instant</option>
+                </select>
+                <select id="pfFirmSelect" class="input-ctrl sm"></select>
+                <select id="pfProgramSelect" class="input-ctrl sm"></select>
+                <select id="pfSizeSelect" class="input-ctrl sm"></select>
+              </div>
+            </div>
+
+            <div class="kpi-row six" id="pfSelectedKpis">
+              <div class="kpi"><span class="kpi-k">Account Size</span><span class="kpi-v accent" id="pf-k-size">—</span></div>
+              <div class="kpi"><span class="kpi-k">Phase 1 / 2 Target</span><span class="kpi-v good" id="pf-k-tgt">—</span></div>
+              <div class="kpi"><span class="kpi-k">Daily Loss Limit</span><span class="kpi-v warn" id="pf-k-daily">—</span></div>
+              <div class="kpi"><span class="kpi-k">Max Drawdown</span><span class="kpi-v bad" id="pf-k-max">—</span></div>
+              <div class="kpi"><span class="kpi-k">Profit Split</span><span class="kpi-v" id="pf-k-split">—</span></div>
+              <div class="kpi"><span class="kpi-k">Leverage</span><span class="kpi-v" id="pf-k-lev">—</span></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Regulation / Rule</th><th>Specification</th><th>Regulation / Rule</th><th>Specification</th></tr></thead>
+                <tbody id="pfDetailRulesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Selected Firm & Live Prop Firm Promotions -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="dealsTitle">Live Prop Firm Deals &amp; Promotions</h3>
+                <p class="sub" id="dealsMeta">Real-time promotions monitor (IST)</p>
+              </div>
+              <div class="card-tools">
+                <button type="button" id="btnRefreshDeals" class="btn btn-soft sm">↻ Check Live Deals</button>
+              </div>
+            </div>
+            <div class="deals-grid" id="propDealsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: MARKET SCANNER -->
+      <section class="tab-panel" id="tab-scanner">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Indices, Metals, Crypto &amp; FX Multi-Pair Scanner</h3>
+              <p class="sub" id="scannerMeta">Scans NAS100, XAUUSD, XAGUSD, BTCUSD, ETHUSD &amp; 10 Major/Cross FX pairs (IST)</p>
+            </div>
+            <div class="card-tools">
+              <button type="button" id="btnRunScanner" class="btn btn-primary">↻ Scan All 15 Pairs</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pair</th><th>Category</th><th class="num">Live Price</th><th class="num">Change %</th>
+                  <th class="num">OR Low – High</th><th class="num">RSI (14)</th><th>Detected Setups</th><th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="scannerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: NEWS & ALERTS -->
+      <section class="tab-panel" id="tab-news-alerts">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Macro, Indices, Gold &amp; Crypto Headlines (IST)</h3>
+                <p class="sub">Central banks, CPI/NFP, bullion &amp; digital assets</p>
+              </div>
+              <div class="card-tools">
+                <button type="button" id="btnFetchNews" class="btn btn-soft">↻ Refresh</button>
+              </div>
+            </div>
+            <div class="news-feed" id="newsFeedFull"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Price Alerts Manager (IST)</h3>
+                <p class="sub">Watch stop, target, or custom levels for any pair</p>
+              </div>
+              <div class="card-tools">
+                <button type="button" id="btnCheckAlertsFull" class="btn btn-soft">Check Now</button>
+              </div>
+            </div>
+            <form class="alert-form" id="alertForm">
+              <select id="alType" class="input-ctrl sm">
+                <option value="above">Price Above</option>
+                <option value="below">Price Below</option>
+                <option value="pct">% Move</option>
+              </select>
+              <input type="text" id="alVal" class="input-ctrl sm flex-1" placeholder="Target price or %" required />
+              <button type="submit" class="btn btn-primary">+ Add Rule</button>
+            </form>
+            <div class="alerts-full" id="alertsFullList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: AGENT & SKILL MANAGEMENT -->
+      <section class="tab-panel" id="tab-skills">
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Agent &amp; Skill Management (All 11 Skills)</h3>
+                <p class="sub">Run trading skills individually or in batch, inspect execution logs (IST) &amp; scanner/alert health</p>
+              </div>
+              <div class="card-tools">
+                <button type="button" id="btnRunAllSkills" class="btn btn-primary sm">▶ Run All Active Skills</button>
+              </div>
+            </div>
+
+            <div class="kpi-row four">
+              <div class="kpi"><span class="kpi-k">Paper Trading Mode</span><span class="kpi-v good" id="sk-paper">ACTIVE (PAPER)</span></div>
+              <div class="kpi"><span class="kpi-k">Scanner Status</span><span class="kpi-v" id="sk-scanner">—</span></div>
+              <div class="kpi"><span class="kpi-k">Alert Monitor</span><span class="kpi-v" id="sk-alerts">—</span></div>
+              <div class="kpi"><span class="kpi-k">Logged Executions</span><span class="kpi-v accent" id="sk-logs-cnt">0</span></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Skill</th><th>Scope</th><th>Capability</th><th>Last Run (IST)</th><th>Status</th><th class="num">Action</th></tr></thead>
+                <tbody id="skillsMatrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Skill Execution Logs (IST)</h3>
+                <p class="sub">Live runtime history, duration &amp; output trace</p>
+              </div>
+            </div>
+            <div class="audit-log" id="skillLogsList"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="/vendor/lightweight-charts.js"></script>
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
